@@ -1,5 +1,7 @@
 """Snapshot manifest hashes must describe the exact saved bytes."""
+import contextlib
 import hashlib
+import io
 import tempfile
 import unittest
 from pathlib import Path
@@ -34,7 +36,7 @@ class SnapshotConsistentBytesTests(unittest.TestCase):
                     source.write_bytes(b"Modified during snapshot.\n")
                 return data
 
-            with patch.object(Path, "read_bytes", read_and_mutate):
+            with patch.object(Path, "read_bytes", read_and_mutate), contextlib.redirect_stdout(io.StringIO()):
                 self.assertEqual(snapshot.main([
                     str(out), "--root", str(docs), "--copy", str(docs)
                 ]), 0)
