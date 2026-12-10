@@ -15,29 +15,8 @@ document suggests the perspective applies. A cue is not a hit. It needs no
 finding or exemption and does not change the exit code; it says where to read
 first. Read the cued place, then decide. A perspective cued in the originals
 cannot be recorded as `N/A`: record `applied`, with "none found" and the
-reason when the cue was wrong. Each perspective shows at most five cued lines
-per document. Perspectives without a cue are read the same way as before; the
-cues cover only what the shape of a document can show.
-
-| Perspective | Cued when |
-|---|---|
-| STR-01 | The first paragraph announces the document, or half its first sentence's words are in the title |
-| STR-02 | The last section is named as a summary, or is at most three sentences with 85% of their words used earlier |
-| STR-03 | At least 40% of paragraphs (two or more) end on a sentence that judges what came before |
-| STR-04 | Two or more lists, at least 60% of them, have exactly three items |
-| STR-05 | Two or more sections, at least half of them, hold only two sentences or fewer of prose. Not cued in `readme`, `reference`, `spec`, `pr` or `changelog` |
-| STR-06 | Three quarters of four or more sibling sections share one block layout. Not cued in `reference`, `spec` or `changelog` |
-| STR-11 | Two adjacent sentences share half their words, or the second opens with "In other words" |
-| STR-13 | 80% of five or more paragraphs have the same number of sentences |
-| STR-14 | A heading ends in a question mark or `とは` |
-| STR-16 | Japanese prose mixes `です・ます` and plain endings, the minority at 15% or more |
-| STR-17 | 20 or more non-blank lines and no `<details>` block; a `<details>` block with no paragraph before it; a non-blank line that is not a tag straight after `</summary>`. Cued only in `pr` |
-| STR-18 | A sentence with no digit demands three or more qualities (`robust`, `maintainable`, `堅牢`, `保守性`…), or leaves the decision to the reader (`appropriately`, `as needed`, `適切に`, `いい感じに`). Cued only in `prompt` |
-
-Cues that compare proportions (STR-03 to STR-06, STR-13, STR-16) need as
-much prose as the density rules. The genres that silence a cue are set as
-`quiet` on the perspective in `scripts/rules.json`; a perspective with
-`only` is cued in those genres and no other.
+reason when the cue was wrong. Perspectives without a cue are read the same
+way; the cues cover only what the shape of a document can show.
 
 ### `STR-01`
 **Announced opening.** The first paragraph says what the document will do, or
