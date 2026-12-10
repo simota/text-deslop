@@ -3,6 +3,7 @@ import contextlib
 import errno
 import io
 import os
+import re
 from pathlib import Path
 import shutil
 import stat
@@ -124,6 +125,15 @@ class SnapshotPublicationTests(RunFixture):
             self.assertEqual(original.read_bytes(), (self.docs / entry["path"]).read_bytes())
             self.assertEqual(original.read_bytes(), (work / entry["path"]).read_bytes())
             self.assertEqual(entry["sha256"], common.sha256_file(original))
+
+    def test_the_run_names_the_instructions_and_the_resume_command(self):
+        with contextlib.redirect_stdout(io.StringIO()):
+            self.assertEqual(snapshot.main([*self.command(), "--compare"]), 0)
+        note = (self.out / "README.md").read_text(encoding="utf-8")
+        skill_md, status_py = re.search(r"Instructions: `([^`]+)`", note).group(1), re.search(r"python3 (\S+status\.py) (.+)", note)
+        self.assertTrue(Path(skill_md).is_file() and Path(skill_md).name == "SKILL.md")
+        self.assertTrue(Path(status_py.group(1)).is_file())
+        self.assertEqual(Path(status_py.group(2)), self.out.resolve())
 
     def test_long_valid_output_names_leave_room_for_the_staging_suffix(self):
         for existed in (False, True):
