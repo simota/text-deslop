@@ -22,6 +22,9 @@ import unicodedata
 from collections import Counter
 from pathlib import Path
 
+sys.dont_write_bytecode = True
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+
 from common import code_blocks, decode_text, is_markdown, load_json, load_snapshot, read_text, sha256_bytes, write_json
 from findings import KINDS, check_record
 from markdown_spans import (FOOTNOTE, URL, _escaped, _footnote_context, http_url_spans, link_target,

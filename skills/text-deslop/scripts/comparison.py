@@ -14,6 +14,9 @@ import tempfile
 from pathlib import Path, PurePosixPath
 from urllib.parse import quote
 
+sys.dont_write_bytecode = True
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+
 from common import decode_text, is_markdown, load_rules, load_snapshot, sha256_bytes, sha256_file
 from common import markdown_code
 from common import markdown_inline as _inline

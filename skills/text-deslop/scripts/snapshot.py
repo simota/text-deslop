@@ -15,6 +15,9 @@ import sys
 import tempfile
 from pathlib import Path
 
+sys.dont_write_bytecode = True
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+
 from common import assign_genres, iter_docs, load_rules, sha256_bytes, write_json
 
 
