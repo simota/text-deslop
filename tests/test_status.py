@@ -11,9 +11,11 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 import test_text_deslop  # noqa: E402
 from test_text_deslop import EXAMPLES, load_json  # noqa: E402
+from common import sha256_file  # noqa: E402
 
 import comparison  # noqa: E402
 import detect  # noqa: E402
+import findings  # noqa: E402
 import snapshot  # noqa: E402
 import status  # noqa: E402
 
@@ -69,6 +71,49 @@ class StatusTests(unittest.TestCase):
         perspectives = by_step["perspectives"]["todo"]
         self.assertEqual(len(perspectives), len(test_text_deslop.RULES["perspectives"]))
         self.assertTrue(any(p.startswith("STR-02 ") and "cannot be N/A" in p for p in perspectives))
+
+    def test_the_fragment_drafts_exactly_the_open_record_work_and_must_be_filled(self):
+        self.snapshot("--compare")
+        detect.main(["--snapshot", str(self.out), "--out", str(self.out / "detect.before.json"), "--quiet"])
+        comparison.init(self.out)
+        code, text = self.main("--fragment")
+        self.assertEqual(code, 1)
+        draft = json.loads(text)
+        self.assertEqual(draft["meta"]["mode"], "copy")
+        groups = {(f["path"], f["rule"]) for f in draft["findings"]}
+        self.assertIn(("guide.md", "JA-04"), groups)
+        self.assertEqual([f["id"] for f in draft["findings"]], [f"T-{i:03d}" for i in range(1, len(groups) + 1)])
+        self.assertEqual({p["id"] for p in draft["perspectives"]}, {p["id"] for p in test_text_deslop.RULES["perspectives"]})
+        self.assertTrue(next(p for p in draft["perspectives"] if p["id"] == "STR-02")["note"].startswith("cued at guide.md:"))
+        [entry] = draft["comparisons"]
+        self.assertEqual([c["sha256"] for c in entry["candidates"]],
+                         [sha256_file(self.out / "candidates" / c / "guide.md") for c in "ABC"])
+        draft_file = self.out.parent / "draft.json"
+        draft_file.write_text(text, encoding="utf-8")
+        with self.assertRaises(findings.RecordError):
+            findings.merge(self.out / "findings.json", [draft_file])
+        self.assertFalse((self.out / "findings.json").exists())
+
+        filled = {"schema_version": 1, "meta": {**draft["meta"], "lang": "ja", "assessor": "test"},
+                  "voice": {"source": "inferred", "rules": ["です・ます調"]},
+                  "findings": [{**f, "action": "deleted"} for f in draft["findings"][:1]],
+                  "perspectives": [{**p, "result": "applied", "note": p["note"] + "none found"} for p in draft["perspectives"]]}
+        draft_file.write_text(json.dumps(filled, ensure_ascii=False), encoding="utf-8")
+        findings.merge(self.out / "findings.json", [draft_file])
+        code, text = self.main("--fragment")
+        rest = json.loads(text)
+        self.assertNotIn("meta", rest)
+        self.assertNotIn("perspectives", rest)
+        self.assertEqual(rest["findings"][0]["id"], "T-002")
+        self.assertEqual(len(rest["findings"]), len(groups) - 1)
+
+    def test_record_steps_point_at_the_fragment(self):
+        self.snapshot()
+        detect.main(["--snapshot", str(self.out), "--out", str(self.out / "detect.before.json"), "--quiet"])
+        result = status.collect(self.out)
+        self.assertEqual(result["next"]["step"], "record")
+        self.assertIn("status.py", result["next"]["do"])
+        self.assertIn("--fragment", result["next"]["do"])
 
     def test_detection_of_other_originals_is_not_current(self):
         self.snapshot()

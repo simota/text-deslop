@@ -99,7 +99,9 @@ verification returns to rewriting and review.
   be `N/A`, which candidates are still the original, missing comparisons,
   open hits, unacknowledged fact changes and stale outputs. It ends with the
   next command, writes nothing, and exits 0 only when the contract passes, so
-  an interrupted run can be resumed where it stopped
+  an interrupted run can be resumed where it stopped. `--fragment` prints the
+  record entries still missing (findings, perspectives, comparisons with
+  current hashes) as one fragment to fill in and merge
 
 Ask "where does this read as AI-written" and it stops after DETECT and changes
 nothing.
