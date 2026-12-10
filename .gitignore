@@ -2,7 +2,7 @@ __pycache__/
 *.pyc
 .DS_Store
 
-# artifacts/: keep docs, sources, final outputs and the assets stage.html loads;
+# artifacts/: keep sources, final outputs and the assets stage.html loads;
 # intermediate iterations and regenerable files stay local.
 artifacts/lp/screenshots/initial/
 artifacts/lp/screenshots/iterations/

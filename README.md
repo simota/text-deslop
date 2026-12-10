@@ -245,9 +245,8 @@ copied as the `--format markdown` diagnosis. `site/data.js` bundles copies of th
 their reference entries, `examples/` and two corpus documents with their
 scans. `python3 site/build_data.py` rebuilds it; `make test` fails when it,
 or a count, phase or corpus result stated on the page, no longer matches the
-skill. `artifacts/` holds the page's design and QA records, the promo video
-with its sources, and `artifacts/quality/`, the before-and-after quality
-scores with the scripts that measured them.
+skill. `artifacts/` holds the page's screenshots and the promo video with its
+sources.
 
 ## Develop
 
