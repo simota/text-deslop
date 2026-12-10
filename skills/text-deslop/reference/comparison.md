@@ -23,11 +23,6 @@ It refuses an existing candidate directory; do not run it again to revise
 candidates. Edit those copies, keeping their document paths and genres.
 Leave the final working files unchanged until selection.
 
-The candidates are published together only after all originals have passed
-their snapshot hashes and all copies have been written. Each original is
-read once, so A, B and C receive the same verified bytes. A failed
-initialization leaves no partial candidate directory and can be retried.
-
 Choose three plans that fit the reader and genre. These are starting points:
 
 | Candidate | Plan |

@@ -7,12 +7,9 @@ failure sends it back to REWRITE and REVIEW; there is no partial pass. Keep
 the edited candidate, its scores and the selection current before checking
 the final working file again.
 
-The three full candidates and any combined version must remain available.
-`contract_check.py` verifies their hashes, scores and eligibility, the
-selection rule, and the final file's match to the selected candidate. It
-rescans eligible candidates with their own exemptions and preservation
-entries. A combined winner must outscore the best eligible standalone
-candidate (`reference/comparison.md`).
+The three full candidates and any combined version stay available;
+`contract_check.py` checks them against the selection
+(`reference/comparison.md`).
 
 ## 1. Rules
 
@@ -36,85 +33,26 @@ occurrence counts are unchanged. Code block changes cannot be acknowledged
 away, including adding or removing a repeat of the same block. Restore the
 original blocks. An added value is reverted unless the requester supplied it.
 
-Other values are compared by presence, not by count: dropping a repeat of a value
-the document still states is not a change, so a value changed into another
-value the document already states (`30` to `3` where `3` appears elsewhere)
-passes this check and is left to the cold read.
+Other values are compared by presence, not by count: dropping a repeat of a
+value the document still states is not a change, so a value changed into
+another value the document already states (`30` to `3` where `3` appears
+elsewhere) passes this check and is left to the cold read.
 
-Numbers include their sign, leading decimal point and exponent: changing
-`-10` to `10`, `.5` to `5` or `1e-3` to `1e3` must be acknowledged.
-Full-width digits count as their ASCII form, but superscripts do not: `10²`
-is the numbers `10` and `2`, not `102`. Normal, superscript and subscript
-number runs stay separate at both ends: `10²3` yields `10`, `2` and `3`,
-and `SO₄²⁻` yields `4` and `2`. Signs and digits within one run stay
-together, so `10⁻³` includes `-3`. A footnote's references and its
-definition are compared apart, so removing the citation from a claim is
-reported even when the definition stays; one `footnote` entry acknowledges
-both. Definitions begin at the line's content start, including inside lists
-and blockquotes. A colon after a citation in prose does not make it a
-definition. An escaped marker such as `\[^1]` is literal text, so escaping a
-reference or definition is reported as losing that role. Footnote labels
-are not numbers; escaped literal labels remain prose. Link titles, HTML
-blocks, and inline HTML syntax such as attributes and comments cannot
-supply either footnote role; numbers in their text are still checked.
-Text between inline HTML tags can still contain references. A URL is already
-present only when the original states it whole, in prose or in code, not as
-the start of a longer one. Explicit
-Markdown destinations and autolinks retain their trailing punctuation;
-sentence punctuation after a bare URL is excluded. Link destinations retain
-nested parentheses and escaped delimiters; numbers in link titles are still
-checked. Bare HTTP and HTTPS URLs also retain balanced parentheses and
-bracketed IPv6 hosts; scheme recognition is case-insensitive. Reference
-definitions can put the destination on the next line or
-appear inside a list or blockquote. Definitions immediately after ATX or
-Setext headings and completed HTML blocks are also checked. A line that
-continues a paragraph remains prose, with its inline code protected.
-Backticks in destinations cannot hide the following prose from detection.
-Inline links may wrap inside a list or blockquote; their destinations and
-titles cannot consume a later paragraph, heading or list item. Detection
-uses the same destination boundaries as the fact check. Link labels and
-titles remain prose, and incomplete or escaped link syntax cannot hide it.
-Inline code spans can cross a line ending within a paragraph, including a
-blockquote; rewrapping
-preserves the code's contents without treating quote markers as code. Code
-fences are protected inside lists and blockquotes, including fences on the
-list marker's line. An unclosed fence ends with its container, so following
-prose is still checked.
-
-All run commands validate `snapshot.json` before reading its files. A copy
-run uses `<out>/rewritten/`; an in-place run uses its recorded root. Paths
-must be unique and stay within their original and working roots. Directory
-read errors stop document discovery and original-file inventory; an unread
-subdirectory cannot be silently omitted from a successful check. If a run
-record is invalid, inspect the error and restore the record or take a fresh
-snapshot before editing; do not redirect verification to the originals.
-Snapshot creation publishes the complete run with a directory rename.
-The output directory's parent must be writable; a failed read or write
-leaves the requested output absent or empty, so initialization can be retried.
-Recorded genres must be known strings. When a genre is omitted, it is
-inferred from the filename as in earlier snapshots, with `general` used
-when no filename pattern matches.
-An alias inside a recorded root keeps the snapshot's document path, genre
-and exemptions. Its target's filename cannot change those choices.
-Detection and preservation hashes identify the same bytes that were
-analyzed. Candidate checks use their verified bytes for both detection and
-fact comparison, and the report's record hash identifies the JSON that was
-rendered. Editing a file afterward still requires running verification again.
+Numbers include their sign, leading decimal point and exponent: `-10` to
+`10` must be acknowledged. A footnote's references and its definition are
+compared apart, so removing the citation from a claim is reported even when
+the definition stays; one `footnote` entry acknowledges both.
 
 Bold markers written straight after a bare URL are read as part of it, so
 removing the bold from `**see https://example.com/repo**` reports
 `https://example.com/repo**` lost and `https://example.com/repo` added.
 Record both under `preservation` with that reason; the link itself did not
-change.
+change. A new link may reuse a complete URL from the original; a prefix or
+suffix of another URL is a different value and needs a reason.
 
-A new link may reuse a complete URL or an independent literal from the
-original. A prefix or suffix of another URL is a different value and needs
-a reason. Literal tokens in code keep their trailing punctuation; sentence
-punctuation outside a prose value does not become part of its target.
-Prose quotation marks and emphasis can surround a complete value. A quoted
-code value keeps its inner brackets and punctuation; quote concatenations
-and escape sequences are not decoded. A value embedded in unfamiliar code
-syntax needs a reason rather than an assumed match.
+If a run record is invalid, read the error and restore the record or take a
+fresh snapshot before editing; do not redirect verification to the
+originals. Editing a file after a check requires running it again.
 
 ## 3. Cold read
 

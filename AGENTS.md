@@ -1,13 +1,14 @@
 # AGENTS.md
 
-Agent skill `text-deslop` (`skills/text-deslop/SKILL.md`): rewrites Japanese and English
-documents until no machine-generated style remains, built on a
-phase, run-contract and contract-check structure.
+Agent skill `text-deslop`: `skills/text-deslop/SKILL.md`, scripts in `skills/text-deslop/scripts/`.
 
-- `make check` before reporting done (it runs the tests).
-- Scripts are standard library only, so the skill stays self-contained when symlinked.
-- Every rule in `scripts/rules.json` has a `### \`ID\`` entry in `reference/patterns.md`, every perspective one in `reference/structure.md`; the tests enforce it.
-- Every genre in `scripts/rules.json` has a row in `reference/rewrite.md` §Genre; a genre may exempt lexical and density rules and move density limits, never touch artifact rules — except `template`, which exempts ART-07 (unfilled placeholders are its fields).
-- Every `reference/*.md` must be cited from SKILL.md and open with a `**Read when:**` line.
-- `site/data.js` is generated: after changing rules, reference entries or samples, run `python3 site/build_data.py`. `tests/test_site_data.py` also checks the counts, phases and corpus results the page states.
-- `examples/before.*.md` and `examples/after.*.md` are fixtures; the tests depend on their exact contents. An `after` sample must stay free of every rule hit.
+- `make check` before reporting done. `tests/test_site_server.py` binds a local port.
+- Edits that move together; `make test` fails when one side is missing:
+
+| Change | Also change |
+|---|---|
+| rule or perspective in `scripts/rules.json` | its `### \`ID\`` entry in `reference/patterns.md`, `structure.md` or `content.md` |
+| genre in `scripts/rules.json` | its row in `reference/rewrite.md` §Genre |
+| new `reference/*.md` | a citation in `SKILL.md`; a `**Read when:**` line at its top |
+| rules, reference entries, `examples/`, SKILL.md phases, test count | `python3 site/build_data.py`; counts in `site/index.html` |
+| `examples/before.*.md`, `examples/after.*.md` | the tests that pin their hits; an `after` sample has none |

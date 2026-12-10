@@ -2,6 +2,7 @@
 """Show how far a run has come and what to do next.
 
     status.py <out> [--json]
+    status.py <out> --fragment > <scratch>/fragment.json
 
 Reads a run directory at any point after snapshot.py and recomputes what
 it can from the current files: whether detection ran on these originals,
@@ -11,15 +12,25 @@ cued, so cannot be N/A), which comparisons are missing, open hits and
 unacknowledged fact changes in the working copies, and whether the outputs
 and report are current. Each step prints done or todo with the next command.
 
+--fragment prints the record work still open as one findings fragment:
+meta and voice when there is no record yet, a finding per unaccounted
+(path, rule) group, an entry per unrecorded perspective with its cues, and
+a comparison per unreviewed document with the candidates' current hashes.
+Its empty fields must be filled before findings.py merge accepts it.
+
 It never writes. When every step is done it runs contract_check, so exit 0
 means the contract passes; 1 means work remains; 2 means the run directory
 cannot be read.
 """
 import argparse
+import datetime
 import json
 import sys
 from collections import Counter
 from pathlib import Path
+
+sys.dont_write_bytecode = True
+sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 import comparison
 import contract_check
@@ -29,6 +40,7 @@ import preserve_check
 from common import load_json, load_rules, load_snapshot, read_text, sha256_file
 
 SCRIPTS = Path(__file__).resolve().parent
+RECORD_STEPS = {"record", "accounting", "perspectives", "comparisons"}
 
 
 def _cmd(script, *args):
@@ -65,6 +77,8 @@ def collect(out):
     paths = [f["path"] for f in snap["files"]]
     compare = snap.get("workflow") == "compare-three"
     steps = []
+    remaining = {"mode": snap["mode"], "root": snap["root"], "record": False, "groups": [], "perspectives": [],
+                 "uncompared": [], "candidates": {}, "next_id": 1}
     genres = Counter(f.get("genre", "general") for f in snap["files"])
     steps.append(_step("snapshot", True, f"{len(paths)} document{'s' if len(paths) != 1 else ''}, {snap['mode']} mode"
                        + (", three candidates required" if compare else "")
@@ -112,6 +126,7 @@ def collect(out):
                            _cmd("findings.py", "merge", record_file, "<fragment.json>")))
         data = {}
     else:
+        remaining["record"] = True
         steps.append(_step("record", True, f"{len(data.get('findings', []))} findings, "
                            f"{len(data['voice']['rules'])} voice rules ({data['voice']['source']})"))
 
@@ -121,6 +136,9 @@ def collect(out):
         if not h["exempt"] and (h["path"], h["rule"]) not in accounted:
             pending.setdefault((h["path"], h["rule"]), []).append(h)
     groups = len({(h["path"], h["rule"]) for h in before["hits"] if not h["exempt"]})
+    remaining["groups"] = [{"path": path, "rule": rule, "occurrences": len(hits), "before": hits[0]["text"]}
+                           for (path, rule), hits in sorted(pending.items())]
+    remaining["next_id"] = 1 + max((int(f["id"][2:]) for f in data.get("findings", [])), default=0)
     steps.append(_step(
         "accounting", not pending, f"{groups - len(pending)} of {groups} (path, rule) groups have a finding or exemption",
         [f"{path} {rule} x{len(hits)} at {_lines(hits)}: {hits[0]['text']!r}"
@@ -139,6 +157,9 @@ def collect(out):
             todo.append(f"{p['id']} {p['name']} not recorded{hint}")
         elif recorded[p["id"]]["result"] == "N/A" and where:
             todo.append(f"{p['id']} {p['name']} is N/A{hint}")
+        else:
+            continue
+        remaining["perspectives"].append({"id": p["id"], "name": p["name"], "cued": where or []})
     if any(p["result"] == "not checked" for p in recorded.values()) and not data.get("limitations"):
         todo.append("a perspective is 'not checked' but limitations is empty")
     total = len(rules["perspectives"])
@@ -148,6 +169,9 @@ def collect(out):
     if compare:
         reviewed = {c["path"] for c in data.get("comparisons", []) if isinstance(c, dict)}
         todo = [f"no comparison for {p}" for p in paths if p not in reviewed]
+        remaining["uncompared"] = [p for p in paths if p not in reviewed]
+        remaining["candidates"] = {p: {cid: sha256_file(out / "candidates" / cid / p) for cid in comparison.CANDIDATE_IDS
+                                       if (out / "candidates" / cid / p).is_file()} for p in remaining["uncompared"]}
         if reviewed and data:
             todo += [e for e in comparison.problems(out, data, snap, work) if not e.startswith("comparison missing for ")]
         steps.append(_step("comparisons", not todo, f"{len(reviewed & set(paths))} of {len(paths)} documents reviewed and selected",
@@ -193,14 +217,44 @@ def collect(out):
                            problems, _cmd("contract_check.py", out)))
         complete = not problems
     first = next((s for s in steps if not s["done"]), None)
+    if first and first["step"] in RECORD_STEPS:
+        first["next"] = f"{_cmd('status.py', out, '--fragment')} > <scratch>/fragment.json, fill it, then {first['next']}" \
+            if first["step"] != "comparisons" else f"{first['next']}; {_cmd('status.py', out, '--fragment')} drafts the entry"
     return {"tool": "text-deslop-status", "run": str(out), "complete": complete, "steps": steps,
-            "next": first and {"step": first["step"], "do": first["next"]}}
+            "next": first and {"step": first["step"], "do": first["next"]}, "remaining": remaining}
+
+
+def fragment(result):
+    """The record work still open in result, as a fragment whose empty fields the agent fills."""
+    left = result["remaining"]
+    frag = {"schema_version": 1}
+    if not left["record"]:
+        frag["meta"] = {"target": left["root"], "lang": "", "mode": left["mode"], "assessor": "",
+                        "date": datetime.date.today().isoformat()}
+        frag["voice"] = {"source": "", "rules": []}
+    if left["groups"]:
+        frag["findings"] = [{"id": f"T-{left['next_id'] + i:03d}", **{k: g[k] for k in ("path", "rule", "occurrences")},
+                             "action": "", "before": g["before"], "after": ""} for i, g in enumerate(left["groups"])]
+    if left["perspectives"]:
+        frag["perspectives"] = [{"id": p["id"], "result": "", "note": f"cued at {', '.join(p['cued'])}: " if p["cued"] else ""}
+                                for p in left["perspectives"]]
+    if left["uncompared"]:
+        frag["comparisons"] = [{
+            "path": path,
+            "candidates": [{"id": cid, "approach": "", "sha256": digest, "eligible": True,
+                            "scores": {k: {"score": None, "reason": ""} for k in comparison.SCORE_LIMITS},
+                            "strengths": "", "weaknesses": "", "review_note": "", "exemptions": [], "preservation": []}
+                           for cid, digest in left["candidates"][path].items()],
+            "selected": "", "reason": "", "final_sha256": ""} for path in left["uncompared"]]
+    return frag
 
 
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("run")
     ap.add_argument("--json", action="store_true", help="print the status as JSON")
+    ap.add_argument("--fragment", action="store_true",
+                    help="print the open record work as a findings fragment to fill and merge")
     ap.add_argument("--limit", type=int, default=10, help="todo items shown per step (default 10; 0 shows all)")
     a = ap.parse_args(argv)
     try:
@@ -208,7 +262,12 @@ def main(argv=None):
     except (OSError, ValueError) as e:
         print(f"cannot read run: {e}", file=sys.stderr)
         return 2
-    if a.json:
+    if a.fragment:
+        print(json.dumps(fragment(result), ensure_ascii=False, indent=1))
+        print("fill every empty field (scores out of " + ", ".join(f"{k} {v}" for k, v in comparison.SCORE_LIMITS.items())
+              + "); final_sha256 is the selected candidate's sha256 once it is copied to the working file; "
+              "hashes are of the files now, so run this again after editing a candidate", file=sys.stderr)
+    elif a.json:
         print(json.dumps(result, ensure_ascii=False, indent=2))
     else:
         print(f"run {result['run']}")

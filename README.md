@@ -99,7 +99,9 @@ verification returns to rewriting and review.
   be `N/A`, which candidates are still the original, missing comparisons,
   open hits, unacknowledged fact changes and stale outputs. It ends with the
   next command, writes nothing, and exits 0 only when the contract passes, so
-  an interrupted run can be resumed where it stopped
+  an interrupted run can be resumed where it stopped. `--fragment` prints the
+  record entries still missing (findings, perspectives, comparisons with
+  current hashes) as one fragment to fill in and merge
 
 Ask "where does this read as AI-written" and it stops after DETECT and changes
 nothing.
@@ -243,9 +245,8 @@ copied as the `--format markdown` diagnosis. `site/data.js` bundles copies of th
 their reference entries, `examples/` and two corpus documents with their
 scans. `python3 site/build_data.py` rebuilds it; `make test` fails when it,
 or a count, phase or corpus result stated on the page, no longer matches the
-skill. `artifacts/` holds the page's design and QA records, the promo video
-with its sources, and `artifacts/quality/`, the before-and-after quality
-scores with the scripts that measured them.
+skill. `artifacts/` holds the page's screenshots and the promo video with its
+sources.
 
 ## Develop
 

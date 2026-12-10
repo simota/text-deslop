@@ -91,9 +91,18 @@ class SiteServerTests(unittest.TestCase):
                 finally:
                     conn.close()
 
-    def test_oversized_body_is_413(self):
-        status, data = self.post(b" " * (serve.MAX_BODY + 1))
-        self.assertEqual(status, 413)
+    def test_oversized_body_is_413_without_reading_it(self):
+        conn = http.client.HTTPConnection(*self.server.server_address, timeout=5)
+        try:
+            conn.putrequest("POST", "/api/detect")
+            conn.putheader("Content-Type", "application/json")
+            conn.putheader("Content-Length", str(serve.MAX_BODY + 1))
+            conn.endheaders()
+            res = conn.getresponse()
+            self.assertEqual(res.status, 413)
+            res.read()
+        finally:
+            conn.close()
 
     def test_other_paths_are_404(self):
         status, _, _ = self.request("POST", "/api/other", b"{}")

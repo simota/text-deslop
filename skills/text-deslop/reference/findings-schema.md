@@ -16,12 +16,6 @@ fragment. Update an entry by merging a new fragment with that ID, not by
 appending a second entry to the same list. A duplicate rejects the merge
 before the saved record changes.
 
-The report keeps complete document paths, excerpts, protected values and
-reasons. It escapes recorded text so Markdown or HTML inside a quotation
-cannot become report structure. Explanatory text is folded onto one line;
-file names keep their significant spaces and use JSON string notation when
-control characters need to be shown.
-
 For the three-candidate workflow, include one `comparisons` entry per snapshot
 document. Its full shape is in `reference/comparison.md`. Merge a complete
 replacement entry when a candidate, review or selection changes; do not
@@ -100,7 +94,6 @@ the same rule is removed, record that removal as a finding.
 | `exemptions[]` | `path`, `rule`, `reason`; `text` narrows it to occurrences containing that text, or contained in that exact surrounding passage, including across line breaks. Without `text` it covers every occurrence of the rule in the file (use for density hits) |
 | `preservation[].kind` | `number`, `url` (also a Markdown link or reference-definition target such as `docs/setup.md#install`), `inline_code`, `code_block` (value `sha256:` plus 12 hex digits, as `preserve_check.py` prints it) or `footnote` |
 
-`code_block` remains a recognized diagnostic kind, but a preservation entry
-cannot authorize a code block change. Added or removed copies of an existing
-block also fail, in both candidate checks and the final check, including
-older runs without comparisons. Restore the original blocks before VERIFY.
+A preservation entry cannot authorize a code block change, including an
+added or removed copy of an existing block: restore the original blocks
+before VERIFY.

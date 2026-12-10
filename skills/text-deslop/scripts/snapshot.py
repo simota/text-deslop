@@ -15,7 +15,17 @@ import sys
 import tempfile
 from pathlib import Path
 
+sys.dont_write_bytecode = True
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+
 from common import assign_genres, iter_docs, load_rules, sha256_bytes, write_json
+
+
+def resume_note(out):
+    """What an agent that finds this run directory later needs to continue it."""
+    scripts = Path(__file__).resolve().parent
+    return (f"# text-deslop run\n\nInstructions: `{scripts.parent / 'SKILL.md'}`\n\n"
+            f"Progress and the next command:\n\n```sh\npython3 {scripts / 'status.py'} {out}\n```\n")
 
 
 def main(argv=None):
@@ -74,6 +84,7 @@ def main(argv=None):
                 "mode": "copy" if a.copy else "in-place", "files": entries,
                 **({"workflow": "compare-three"} if a.compare else {}),
             })
+            (staged / "README.md").write_text(resume_note(out), encoding="utf-8")
             if out_mode is not None:
                 staged.chmod(out_mode)
             staged.replace(out)
