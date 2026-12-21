@@ -44,10 +44,12 @@ For short or constrained text, compare useful choices in sentence grouping
 and information placement. Explain unavoidable overlap in `review_note`
 and `limitations`; do not lengthen or invent content to force differences.
 
-When delegation is available, give writers the same original and voice rules
-with different plans. Give a separate reviewer the original, the candidates
-and the rubric without telling them which should win. Sequential work uses
-the same steps; record the lack of a separate reviewer in `limitations`.
+Write the three candidates yourself unless each is long enough to repay a
+writer's start-up reading, such as a document rewritten section by section.
+Then give each writer the same original and voice rules with a different
+plan, and give a separate reviewer the original, the candidates and the
+rubric without telling them which should win. Without a separate reviewer,
+use the same steps and record its absence in `limitations`.
 
 ## Review and score
 
