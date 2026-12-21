@@ -19,9 +19,9 @@ before the saved record changes.
 For the three-candidate workflow, include one `comparisons` entry per snapshot
 document. Its full shape is in `reference/comparison.md`. Merge a complete
 replacement entry when a candidate, review or selection changes; do not
-append another entry for the same path. Old records without comparisons
-remain valid, but a snapshot made with `--compare` requires them before the
-contract can pass. Candidate acknowledgements belong inside their candidate
+append another entry for the same path. The contract cannot pass for a
+snapshot made with `--compare` until every document has its entry.
+Candidate acknowledgements belong inside their candidate
 records; the top-level change and acknowledgement lists describe the final
 selected text only.
 

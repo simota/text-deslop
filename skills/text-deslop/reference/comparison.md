@@ -131,7 +131,7 @@ Add one `comparisons` entry per snapshot document to `findings.json`:
 | `final_sha256` | SHA-256 of the selected final working file |
 | `merged` | Optional full candidate record with ID `merged`, plus `sources` |
 
-Each candidate record has this shape (the digest shown is illustrative):
+Each candidate record has this shape (digest, scores and wording are illustrative):
 
 ```json
 {
