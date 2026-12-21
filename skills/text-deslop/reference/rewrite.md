@@ -165,7 +165,8 @@ same marks heading bullets, and any emoji decorating a result, are removed.
 
 ## Recording
 
-Write a fragment per batch of one to five findings into scratch and merge it
+`scripts/status.py <out> --fragment` drafts a finding for every open group;
+fill it in and merge it, or write a fragment by hand
 (`reference/findings-schema.md`). One finding per document and rule: count the
 occurrences, show one representative `before`/`after` pair, and set `action`:
 
