@@ -47,52 +47,28 @@ passed: these need no outside knowledge to see, and the skill does not
 resolve them. List each under `decisions` with the places it appears.
 
 Reading for them is a pass of its own, done even on a short message: hold
-each pair below side by side rather than trusting a read-through to notice.
-Take the list one item at a time and, for each, find every place in the
-document it applies to before moving to the next. Earlier runs missed pairs
-that were on this list because they read the document once and the list once.
+the two places side by side, because each one reads correctly alone and a
+read-through does not notice the conflict.
 
-- Each usage example against the prose that describes it (an example that
-  omits an argument the synopsis requires, output whose columns differ from
-  the text that explains them)
-- Each definition in a table against the same thing defined in prose or code
-  (a key format that includes a field the table says that unit lacks)
-- Numbers that constrain each other (a schedule of 24 sessions a year and a
-  cap of one talk per person; a KPI of "twice a month" and a fallback to
-  once a month; a period given as "one week" next to the two dates)
-- Each named name against its other mentions (the same period called two
-  things, a cross-reference to "the next section" that sits elsewhere)
-- What the document says it supports against how it says it works (Windows
-  builds and rotation detected by inode)
-- A frequency or method promised against a word that contradicts it
-  (`[報告の頻度]にて随時`)
-- Each goal or target against the mechanism meant to reach it (a per-user
-  limit keyed too coarsely for the goal it serves, "unused" judged from
-  sampled metrics)
-- Two values of one measure given in the same tense (an error rate "is 18%"
-  and "is now 3%")
-- Each decision or problem against the action items that should follow it,
-  and each date against the deadlines it depends on
-- What an overview, a plan table or a free trial promises against the
-  detailed section that defines it
-- Each row of a test or verification table against the list of changes
-- A heading's claim against the strength of the section under it, and a
-  name used in prose against the contact or owner given for it
-- One thing called by two names (`bearer token` in one section, `API key`
-  in another)
-- What one section marks optional or conditional against a step that
-  assumes it (a retry procedure that relies on an optional header)
-- A list or range stated in one place against a word elsewhere that claims
-  more (`all versions` next to a matrix of three), and each example or
-  snippet against the scope the text declares for it
-- How a mechanism is said to work against what the change does (backoff
-  "reduces repeated requests" in a change that adds retries)
-- A question against the scope of its answer (asked about overtime and
-  holiday work, answered for one)
-- The time a decision is made against the time the figures it depends on are
-  set (continuing after three months, targets reset at three months)
-- In Japanese, the honorific against the sentence's end: `させていただく` asks
-  for consent, `こととなりました` reports a decision already made
+Compare every two places that speak about the same thing:
+
+- **Values.** Numbers, dates, periods and frequencies that constrain each
+  other: a period given as "one week" next to its two dates, a deadline and
+  the date it depends on, two values of one measure in the same tense, "all
+  versions" next to a list of three
+- **Definitions and names.** A table, the prose, the code and each example
+  for one item (required arguments, output columns, key fields); one thing
+  called by two names; a cross-reference and what is actually there
+- **Promises and mechanisms.** What a heading, overview, goal or plan claims
+  and the section or mechanism that has to deliver it; how a mechanism is
+  said to work and what the change does
+- **Conditions.** What one section marks optional and a step that assumes
+  it; a question and the scope of its answer; when a decision is made and
+  when the figures it depends on are set
+- **Coverage.** Each decision or problem and the action items that should
+  follow it; each row of a test table and the list of changes
+- **Japanese sentence ends.** `させていただく` asks for consent, `こととなりました`
+  reports a decision already made; one sentence cannot do both
 
 Never reword a passage so that a contradiction disappears; that resolves it
 for the author. List it under `decisions` and leave both places as they are.
